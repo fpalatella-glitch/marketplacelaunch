@@ -398,26 +398,14 @@ export default function LaunchPage() {
                 </div>
               </div>
 
-              {/* Call to Action Buttons */}
-              <div className="pt-3 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3.5">
-                <Button
-                  onClick={openDialog}
-                  className="h-14 px-8 bg-[#C4622D] hover:bg-[#a65225] text-white rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl shadow-[#C4622D]/20 transition-all hover:scale-[1.02]"
-                >
-                  <span>Invia Candidatura Gratuita</span>
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+              {/* Call to Action Button */}
+              <div className="pt-3 flex items-center">
                 <a
                   href="#piattaforma"
-                  className="h-14 px-7 rounded-2xl bg-[#28483B] hover:bg-black text-white shadow-lg shadow-[#28483B]/15 flex items-center justify-center text-xs font-black uppercase tracking-wider transition-colors"
+                  className="h-14 px-8 rounded-2xl bg-[#28483B] hover:bg-black text-white shadow-xl shadow-[#28483B]/20 inline-flex items-center justify-center gap-2.5 text-xs font-black uppercase tracking-widest transition-all hover:scale-[1.02]"
                 >
-                  Scopri la Piattaforma
-                </a>
-                <a
-                  href="#come-funziona"
-                  className="h-14 px-6 rounded-2xl bg-white hover:bg-gray-50 text-[#28483B] border border-gray-200 shadow-xs flex items-center justify-center text-xs font-bold uppercase tracking-wider transition-colors"
-                >
-                  Come Funziona
+                  <span>Scopri la Piattaforma</span>
+                  <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
 
