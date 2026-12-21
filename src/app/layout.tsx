@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://evoomade.it'),
-  title: 'EvooMade — Vendi il tuo Olio EVO Italiano Online | Programma Produttori Top 150',
+  title: 'EvooMade — Vendi il tuo Olio EVO Italiano Online | Programma Produttori Top 50',
   description:
     "Dedicato ai frantoi e produttori d'eccellenza italiani. Vetrina digitale, assistente IA SEO, spedizioni personalizzate, pagamenti diretti Stripe e zero costi fissi.",
   openGraph: {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     url: 'https://evoomade.it',
     title: 'EvooMade — Vendi il tuo Olio EVO Italiano Online',
     description:
-      "Selezione esclusiva dei primi 150 frantoi e produttori italiani d'eccellenza. Zero costi fissi, paghi solo quando vendi.",
+      "Selezione esclusiva dei primi 50 frantoi e produttori italiani d'eccellenza. Zero costi fissi, paghi solo quando vendi.",
   },
   robots: {
     index: true,

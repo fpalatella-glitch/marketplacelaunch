@@ -176,20 +176,20 @@ export default function LaunchPage() {
               </div>
               <div className="relative z-10 space-y-4 sm:space-y-6">
                 <Badge className="bg-[#ebdabc] text-[#28483B] border-none px-3.5 py-1 text-[9px] font-black uppercase tracking-widest">
-                  Programma Produttori • Selezione Top 150
+                  Programma Produttori • Selezione Top 50
                 </Badge>
                 <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-tight leading-tight">
                   Vendi il tuo Olio su EvooMade.
                 </h2>
                 <p className="text-xs sm:text-sm text-white/75 leading-relaxed font-medium">
-                  Nessun costo fisso o abbonamento. Selezioniamo le prime 150 aziende
+                  Nessun costo fisso o abbonamento. Selezioniamo le prime 50 aziende
                   d&apos;eccellenza per storia, tradizione, innovazione e certificazioni. Il nostro
                   team ti contatterà entro 48 ore per valutare la candidatura e configurare la tua
                   vetrina gratuitamente.
                 </p>
                 <div className="hidden sm:block space-y-2.5 pt-1">
                   {[
-                    'Selezione Chiusa: Primi 150 Frantoi',
+                    'Selezione Chiusa: Primi 50 Frantoi',
                     'Setup & Caricamento Prodotti Gratis',
                     'Zero Costi Fissi o Abbonamenti',
                     'Accredito Diretto su Conto Bancario',
@@ -362,7 +362,7 @@ export default function LaunchPage() {
               <div className="inline-flex items-center gap-2 bg-[#28483B]/8 border border-[#28483B]/15 px-3.5 py-1.5 rounded-full">
                 <Sparkles className="h-3.5 w-3.5 text-[#C4622D]" />
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#28483B]">
-                  Selezione Esclusiva • Primi 150 Produttori Italiani
+                  Selezione Esclusiva • Primi 50 Produttori Italiani
                 </span>
               </div>
 
@@ -372,7 +372,7 @@ export default function LaunchPage() {
 
               <p className="text-base sm:text-lg text-gray-600 leading-relaxed font-normal max-w-xl">
                 Il marketplace d&apos;eccellenza per produzioni di Olio Extravergine d&apos;Oliva
-                italiano. Selezioniamo le prime 150 aziende offrendo vetrina digitale, dashboard
+                italiano. Selezioniamo le prime 50 aziende offrendo vetrina digitale, dashboard
                 ordini, spedizioni personalizzate e assistente IA per i tuoi testi.
               </p>
 
@@ -381,7 +381,7 @@ export default function LaunchPage() {
                 <div className="flex items-center gap-2 bg-white border border-gray-200/80 shadow-xs px-3.5 py-2 rounded-xl text-[#28483B]">
                   <Sparkles className="h-4 w-4 text-[#C4622D]" />
                   <span className="text-xs font-bold uppercase tracking-wider">
-                    Top 150 a Numero Chiuso
+                    Top 50 a Numero Chiuso
                   </span>
                 </div>
                 <div className="flex items-center gap-2 bg-white border border-gray-200/80 shadow-xs px-3.5 py-2 rounded-xl text-[#28483B]">
@@ -412,7 +412,7 @@ export default function LaunchPage() {
               <p className="text-xs text-gray-500 flex items-center gap-1.5 pt-1">
                 <Lock className="h-3.5 w-3.5 text-gray-400 shrink-0" />
                 <span>
-                  Configurazione assistita gratuita • Accesso su valutazione requisiti (max 150
+                  Configurazione assistita gratuita • Accesso su valutazione requisiti (max 50
                   produttori)
                 </span>
               </p>
@@ -1110,7 +1110,7 @@ export default function LaunchPage() {
               variant="outline"
               className="border-[#28483B]/20 text-[#28483B] px-3.5 py-1 uppercase font-bold text-[10px] tracking-widest"
             >
-              Selezione Riservata • I Primi 150 Produttori
+              Selezione Riservata • I Primi 50 Produttori
             </Badge>
             <h2 className="text-3xl sm:text-4xl font-black uppercase tracking-tight text-[#28483B]">
               Perché Vendere su EvooMade

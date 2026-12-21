@@ -48,7 +48,7 @@ export const ProducerApplicationEmail: React.FC<Readonly<ProducerApplicationEmai
       
       <div style={{ padding: '40px' }}>
         <p style={{ fontSize: '16px', lineHeight: '24px', marginBottom: '30px' }}>
-          Hai ricevuto una nuova richiesta di adesione dal programma <strong>Elite 150</strong>.
+          Hai ricevuto una nuova richiesta di adesione dal programma <strong>Top 50</strong>.
         </p>
         
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>

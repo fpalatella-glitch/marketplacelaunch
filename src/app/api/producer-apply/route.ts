@@ -40,7 +40,7 @@ function buildProducerApplicationHtml(params: {
 
       <div style="padding:40px;">
         <p style="font-size:16px;line-height:24px;margin-bottom:30px;">
-          Hai ricevuto una nuova richiesta di adesione dal programma <strong>Top 150 Produttori</strong>.
+          Hai ricevuto una nuova richiesta di adesione dal programma <strong>Top 50 Produttori</strong>.
         </p>
 
         <table style="width:100%;border-collapse:collapse;">
