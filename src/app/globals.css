@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 90 25% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 90 25% 15%;
+    --popover: 48 33% 98%;
+    --popover-foreground: 90 25% 15%;
+    --primary: 145 29% 22%;
+    --primary-foreground: 90 25% 95%;
+    --secondary: 90 20% 90%;
+    --secondary-foreground: 90 25% 15%;
+    --muted: 90 20% 90%;
+    --muted-foreground: 90 10% 45%;
+    --accent: 45 95% 51%;
+    --accent-foreground: 45 90% 15%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 90 20% 80%;
+    --input: 90 20% 85%;
+    --ring: 245 35% 30%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 90 25% 10%;
+    --foreground: 90 25% 95%;
+    --card: 90 25% 12%;
+    --card-foreground: 90 25% 95%;
+    --popover: 90 25% 12%;
+    --popover-foreground: 90 25% 95%;
+    --primary: 90 30% 60%;
+    --primary-foreground: 90 25% 10%;
+    --secondary: 90 10% 25%;
+    --secondary-foreground: 90 25% 95%;
+    --muted: 90 10% 25%;
+    --muted-foreground: 90 10% 65%;
+    --accent: 45 80% 60%;
+    --accent-foreground: 45 90% 10%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 90 10% 25%;
+    --input: 90 10% 25%;
+    --ring: 90 30% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Hide number input arrows */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+}
