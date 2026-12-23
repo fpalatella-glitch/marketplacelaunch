@@ -1,5 +1,56 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { normalizeItalianVat, validateItalianVatChecksum } from '@/lib/italian-vat';
+
+type ViesStatus = 'verified' | 'not_vies' | 'unavailable';
+
+interface ViesLookupResult {
+  status: ViesStatus;
+  companyName?: string;
+  companyAddress?: string;
+}
+
+async function lookupItalianVies(cleanNumber: string): Promise<ViesLookupResult> {
+  try {
+    const resp = await fetch(
+      'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': 'EvooMade-Launch-VAT-Check',
+        },
+        body: JSON.stringify({
+          countryCode: 'IT',
+          vatNumber: cleanNumber,
+        }),
+        signal: AbortSignal.timeout(4500),
+      }
+    );
+
+    if (!resp.ok) {
+      return { status: 'unavailable' };
+    }
+
+    const data = await resp.json();
+    if (data?.valid === true) {
+      const name =
+        typeof data.name === 'string' && data.name.trim() && data.name.trim() !== '---'
+          ? data.name.trim()
+          : undefined;
+      const address =
+        typeof data.address === 'string' && data.address.trim() && data.address.trim() !== '---'
+          ? data.address.trim().replace(/\n+/g, ', ')
+          : undefined;
+      return { status: 'verified', companyName: name, companyAddress: address };
+    }
+
+    return { status: 'not_vies' };
+  } catch (err) {
+    console.warn('VIES lookup failed/timed out (non-blocking):', err);
+    return { status: 'unavailable' };
+  }
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -13,6 +64,7 @@ function escapeHtml(value: string): string {
 function buildProducerApplicationHtml(params: {
   companyName: string;
   vatNumber: string;
+  vies: ViesLookupResult;
   fullName: string;
   email: string;
   phone: string;
@@ -28,6 +80,26 @@ function buildProducerApplicationHtml(params: {
   const location = escapeHtml(params.location);
   const certifications = escapeHtml(params.certifications);
   const message = escapeHtml(params.message).replace(/\n/g, '<br />');
+
+  const viesBadgeHtml =
+    params.vies.status === 'verified'
+      ? `<div style="margin-top:6px;display:inline-block;padding:4px 10px;border-radius:999px;background-color:#e6f4ea;color:#1e6b3a;font-size:12px;font-weight:700;">
+           &#10003; Verificata VIES
+         </div>${
+           params.vies.companyName || params.vies.companyAddress
+             ? `<div style="margin-top:6px;font-size:12px;color:#4b5563;line-height:18px;">
+                  ${params.vies.companyName ? `<strong>VIES Ragione Sociale:</strong> ${escapeHtml(params.vies.companyName)}<br />` : ''}
+                  ${params.vies.companyAddress ? `<strong>VIES Indirizzo:</strong> ${escapeHtml(params.vies.companyAddress)}` : ''}
+                </div>`
+             : ''
+         }`
+      : params.vies.status === 'not_vies'
+        ? `<div style="margin-top:6px;display:inline-block;padding:4px 10px;border-radius:999px;background-color:#fef3c7;color:#92400e;font-size:12px;font-weight:700;">
+             &#9888; P.IVA italiana valida (non iscritta al VIES)
+           </div>`
+        : `<div style="margin-top:6px;display:inline-block;padding:4px 10px;border-radius:999px;background-color:#f3f4f6;color:#4b5563;font-size:12px;font-weight:700;">
+             &#8505; P.IVA formalmente valida (VIES non raggiungibile)
+           </div>`;
 
   return `
   <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background-color:#fcfaf7;padding:40px 20px;color:#28483B;">
@@ -49,8 +121,11 @@ function buildProducerApplicationHtml(params: {
             <td style="padding:12px 0;border-bottom:1px solid #f0f0f0;font-size:14px;">${companyName}</td>
           </tr>
           <tr>
-            <td style="padding:12px 0;border-bottom:1px solid #f0f0f0;font-weight:bold;font-size:14px;">P. IVA</td>
-            <td style="padding:12px 0;border-bottom:1px solid #f0f0f0;font-size:14px;">${vatNumber}</td>
+            <td style="padding:12px 0;border-bottom:1px solid #f0f0f0;font-weight:bold;font-size:14px;vertical-align:top;">P. IVA</td>
+            <td style="padding:12px 0;border-bottom:1px solid #f0f0f0;font-size:14px;">
+              <div><strong>${vatNumber}</strong></div>
+              ${viesBadgeHtml}
+            </td>
           </tr>
           <tr>
             <td style="padding:12px 0;border-bottom:1px solid #f0f0f0;font-weight:bold;font-size:14px;">Referente</td>
@@ -128,6 +203,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!validateItalianVatChecksum(vatNumber)) {
+      return NextResponse.json(
+        {
+          error:
+            'La Partita IVA inserita non è valida. Inserisci una P.IVA italiana di 11 cifre (es. IT01234567890).',
+        },
+        { status: 400 }
+      );
+    }
+
+    const { cleanNumber, normalizedId } = normalizeItalianVat(vatNumber);
+    const vies = await lookupItalianVies(cleanNumber);
+
     const resend = new Resend(apiKey);
     const recipients = ['sellers@evoomade.com', 'info@evoomade.com'];
     if (process.env.ADMIN_EMAIL && !recipients.includes(process.env.ADMIN_EMAIL)) {
@@ -136,7 +224,8 @@ export async function POST(req: NextRequest) {
 
     const html = buildProducerApplicationHtml({
       companyName,
-      vatNumber,
+      vatNumber: normalizedId,
+      vies,
       fullName,
       email,
       phone,
@@ -145,10 +234,18 @@ export async function POST(req: NextRequest) {
       message,
     });
 
+    const viesTextLine =
+      vies.status === 'verified'
+        ? `Stato VIES: Verificata VIES${vies.companyName ? ` (${vies.companyName})` : ''}${vies.companyAddress ? ` — ${vies.companyAddress}` : ''}`
+        : vies.status === 'not_vies'
+          ? 'Stato VIES: P.IVA italiana valida ma non iscritta al VIES'
+          : 'Stato VIES: P.IVA formalmente valida (servizio VIES temporaneamente non raggiungibile)';
+
     const text = [
       'Nuova Candidatura Produttore — EvooMade',
       `Azienda: ${companyName}`,
-      `P. IVA: ${vatNumber}`,
+      `P. IVA: ${normalizedId}`,
+      viesTextLine,
       `Referente: ${fullName}`,
       `Email: ${email}`,
       `Telefono: ${phone}`,

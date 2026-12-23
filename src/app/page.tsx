@@ -35,6 +35,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { LogoFooter } from '@/components/logo';
 import { LaunchLegalModals } from '@/components/launch/LaunchLegalModals';
+import { validateItalianVatChecksum } from '@/lib/italian-vat';
 import {
   Dialog,
   DialogContent,
@@ -70,13 +71,19 @@ export default function LaunchPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
+  const [vatError, setVatError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const openDialog = useCallback(() => setIsDialogOpen(true), []);
 
   const handleDialogOpenChange = (open: boolean) => {
     setIsDialogOpen(open);
     if (!open) {
-      setTimeout(() => setIsSubmitted(false), 300);
+      setTimeout(() => {
+        setIsSubmitted(false);
+        setVatError(null);
+        setSubmitError(null);
+      }, 300);
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
         if (url.searchParams.has('candidati') || url.searchParams.has('apply')) {
@@ -90,12 +97,22 @@ export default function LaunchPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setVatError(null);
+    setSubmitError(null);
 
     const formData = new FormData(e.currentTarget);
+    const vatRaw = String(formData.get('vatNumber') || '').trim();
+
+    if (!validateItalianVatChecksum(vatRaw)) {
+      setVatError('Inserisci una Partita IVA italiana valida (11 cifre, es. IT01234567890).');
+      return;
+    }
+
+    setIsSubmitting(true);
+
     const data = {
       companyName: formData.get('companyName'),
-      vatNumber: formData.get('vatNumber'),
+      vatNumber: vatRaw,
       fullName: formData.get('fullName'),
       email: formData.get('email'),
       phone: formData.get('phone'),
@@ -114,10 +131,18 @@ export default function LaunchPage() {
       if (response.ok) {
         setIsSubmitted(true);
       } else {
-        alert("Errore durante l'invio. Riprova più tardi o scrivici a info@evoomade.com.");
+        const payload = await response.json().catch(() => null);
+        const msg =
+          payload?.error ||
+          "Errore durante l'invio. Riprova più tardi o scrivici a info@evoomade.com.";
+        if (msg.toLowerCase().includes('partita iva')) {
+          setVatError(msg);
+        } else {
+          setSubmitError(msg);
+        }
       }
     } catch {
-      alert('Si è verificato un errore di connessione. Riprova più tardi.');
+      setSubmitError('Si è verificato un errore di connessione. Riprova più tardi.');
     } finally {
       setIsSubmitting(false);
     }
@@ -255,8 +280,21 @@ export default function LaunchPage() {
                         name="vatNumber"
                         placeholder="IT01234567890"
                         required
-                        className="h-11 rounded-lg border-gray-200 bg-gray-50/70 focus:bg-white text-sm"
+                        onChange={() => {
+                          if (vatError) setVatError(null);
+                        }}
+                        aria-invalid={!!vatError}
+                        className={`h-11 rounded-lg bg-gray-50/70 focus:bg-white text-sm ${
+                          vatError ? 'border-red-500 focus-visible:ring-red-500' : 'border-gray-200'
+                        }`}
                       />
+                      {vatError ? (
+                        <p className="text-[11px] font-semibold text-red-600 leading-tight">
+                          {vatError}
+                        </p>
+                      ) : (
+                        <p className="text-[10px] text-gray-400">11 cifre (con o senza prefisso IT)</p>
+                      )}
                     </div>
                   </div>
 
@@ -333,6 +371,12 @@ export default function LaunchPage() {
                       className="min-h-[70px] rounded-lg border-gray-200 bg-gray-50/70 focus:bg-white text-sm p-3"
                     />
                   </div>
+
+                  {submitError && (
+                    <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                      {submitError}
+                    </p>
+                  )}
 
                   <Button
                     type="submit"
